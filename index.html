@@ -47,6 +47,12 @@
       padding: 22px;
       box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
     }
+    .login-credit {
+      color: var(--muted);
+      font-size: 0.72rem;
+      margin-bottom: 8px;
+      text-align: center;
+    }
     .login-badge {
       display: inline-block;
       background: #e0f2fe;
@@ -139,22 +145,23 @@
   <!-- बाहिरी भाग: तस्बिर ब्याकग्राउन्ड सहितको मोबाइल नम्बर लगइन स्क्रिन -->
   <div id="loginScreen" class="login-bg-wrapper">
     <div class="login-box">
+      <div class="login-credit">Developer by Karan</div>
       <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
       <div class="login-title">घरायसी हिसाब तथा समूह ऋण एप</div>
-      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न कृपया आफ्नो मोबाइल नम्बर हाल्नुहोस्।</div>
+      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न +977986-3472449 नम्बरबाट १४/१२/२०२६ सम्म लगइन गर्नुहोस्।</div>
 
       <div id="loginError" class="error-msg"></div>
 
       <form id="loginForm">
         <div class="form-row">
           <label>मोबाइल नम्बर</label>
-          <input type="tel" id="phoneInput" placeholder="जस्तै: 9841234567" required />
+          <input type="tel" id="phoneInput" value="+977986-3472449" placeholder="+977986-3472449" required />
         </div>
         <button type="submit" class="primary-btn">एप खोल्नुहोस् (Activate)</button>
       </form>
 
       <div class="meta" style="margin-top: 12px;">
-        * तस्बिर देखाउन <strong>login-bg.jpg</strong> लाई यही कोड फाइलसँगै राख्नुहोस्। टेस्टको लागि जुनसुकै ७ वा १० अंकको नम्बर हाल्न सकिन्छ (<strong>9822222222</strong> ब्लक टेस्टको लागि हो)।
+        * तस्बिर देखाउन <strong>login-bg.jpg</strong> लाई यही कोड फाइलसँगै राख्नुहोस्।
       </div>
     </div>
   </div>
@@ -415,7 +422,8 @@
     populateBsSelectors("finishBsYear", "finishBsMonth", "finishBsDay", todayBS);
 
     // --- २. बाहिरी लगइन र प्रयोगकर्ता नियन्त्रण ---
-    const BLOCKED_NUMBERS = ["9822222222"];
+    const ALLOWED_LOGIN_PHONE = "9779863472449";
+    const LOGIN_VALID_THROUGH = "2026-12-14";
     const SESSION_KEY = "nepal_remit_active_phone";
     let currentPhone = localStorage.getItem(SESSION_KEY) || "";
     let state = { transactions: [], loans: [] };
@@ -431,8 +439,18 @@
         return { ok: false, msg: "कृपया सही मोबाइल नम्बर हाल्नुहोस् (कम्तीमा ७ अंक)।" };
       }
 
-      if (BLOCKED_NUMBERS.includes(cleanPhone)) {
-        return { ok: false, msg: "यो मोबाइल नम्बर हाल ब्लक (Blocked) गरिएको छ। कृपया एडमिनलाई सम्पर्क गर्नुहोस्।" };
+      const now = new Date();
+      const localToday = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+      if (localToday > LOGIN_VALID_THROUGH) {
+        return { ok: false, msg: "यो नम्बरबाट लगइन गर्ने अवधि १४/१२/२०२६ मा समाप्त भएको छ।" };
+      }
+
+      if (cleanPhone !== ALLOWED_LOGIN_PHONE) {
+        return { ok: false, msg: "यो एपमा +977986-3472449 नम्बरबाट मात्र लगइन गर्न सकिन्छ।" };
       }
 
       return { ok: true, cleanPhone };
@@ -460,7 +478,7 @@
       currentPhone = "";
       document.getElementById("appContainer").style.display = "none";
       document.getElementById("loginScreen").style.display = "flex";
-      document.getElementById("phoneInput").value = "";
+      document.getElementById("phoneInput").value = "+977986-3472449";
       if (reasonMsg) {
         showLoginError(reasonMsg);
       } else {
