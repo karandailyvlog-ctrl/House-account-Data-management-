@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="ne">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>घरायसी हिसाब र समूह ऋण ट्र्याकर</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --accent: #0f766e;
+      --home-inc: #0369a1;
+      --danger: #b91c1c;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #e5e7eb;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 14px; min-height: 100vh; }
+
+    /* Login Screen Background Photo */
+    .login-bg-wrapper {
+      min-height: calc(100vh - 28px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 16px;
+      padding: 18px;
+      background-color: #1e3a8a;
+      background-image:
+        linear-gradient(rgba(15, 23, 42, 0.35), rgba(15, 23, 42, 0.45)),
+        url("login-bg.jpg");
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+    }
+
+    /* Login Screen Styles */
+    .login-box {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(255, 255, 255, 0.93);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.75);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 12px 30px rgba(15, 23, 42, 0.3);
+    }
+    .login-badge {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+    .login-title { font-size: 1.25rem; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .login-sub { font-size: 0.85rem; color: var(--muted); margin-bottom: 16px; line-height: 1.45; }
+    .error-msg {
+      background: #fee2e2;
+      color: var(--danger);
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      display: none;
+    }
+
+    .container { max-width: 680px; margin: 0 auto; }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    h1 { font-size: 1.15rem; margin: 0; color: var(--primary); }
+    .today-bs { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      background: #e0e7ff;
+      color: var(--primary);
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+    .logout-btn {
+      background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .grid-summary { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); }
+    .stat-value { font-size: 1.12rem; font-weight: 700; margin-top: 4px; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
+    .tab-btn { flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+    .panel { display: none; background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 14px; margin-bottom: 16px; }
+    .panel.active { display: block; }
+    .form-row { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .form-grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .bs-date-grid { display: grid; grid-template-columns: 1.1fr 1.3fr 0.9fr; gap: 6px; }
+    label { font-size: 0.85rem; font-weight: 600; }
+    input, select { padding: 10px 8px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 0.92rem; width: 100%; background: #fff; }
+    button.primary-btn { width: 100%; padding: 11px; background: var(--accent); color: #fff; border: none; border-radius: 8px; font-size: 0.95rem; font-weight: 600; cursor: pointer; }
+    .list-item { border-bottom: 1px solid var(--border); padding: 12px 0; display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+    .list-item:last-child { border-bottom: none; }
+    .loan-card { border: 1px solid var(--border); border-radius: 8px; padding: 12px; margin-bottom: 10px; background: #fafafa; }
+    .loan-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+    .loan-details { font-size: 0.82rem; color: #374151; line-height: 1.5; }
+    .badge { display: inline-block; background: #e0f2fe; color: #0369a1; padding: 2px 8px; border-radius: 6px; font-size: 0.78rem; font-weight: 600; margin-top: 4px; }
+    .meta { font-size: 0.78rem; color: var(--muted); }
+    .amt-in { color: var(--accent); font-weight: 700; }
+    .amt-home { color: var(--home-inc); font-weight: 700; }
+    .amt-out { color: var(--danger); font-weight: 700; }
+    .btn-group { display: flex; gap: 6px; margin-top: 8px; }
+    .pay-btn { background: #dcfce7; color: #166534; border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; font-weight: 600; cursor: pointer; }
+    .del-btn { background: #fee2e2; color: var(--danger); border: none; border-radius: 6px; padding: 6px 10px; font-size: 0.78rem; cursor: pointer; }
+  </style>
+</head>
+<body>
+
+  <!-- बाहिरी भाग: तस्बिर ब्याकग्राउन्ड सहितको मोबाइल नम्बर लगइन स्क्रिन -->
+  <div id="loginScreen" class="login-bg-wrapper">
+    <div class="login-box">
+      <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
+      <div class="login-title">घरायसी हिसाब तथा समूह ऋण एप</div>
+      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न कृपया आफ्नो मोबाइल नम्बर हाल्नुहोस्।</div>
+
+      <div id="loginError" class="error-msg"></div>
+
+      <form id="loginForm">
+        <div class="form-row">
+          <label>मोबाइल नम्बर</label>
+          <input type="tel" id="phoneInput" placeholder="जस्तै: 9841234567" required />
+        </div>
+        <button type="submit" class="primary-btn">एप खोल्नुहोस् (Activate)</button>
+      </form>
+
+      <div class="meta" style="margin-top: 12px;">
+        * तस्बिर देखाउन <strong>login-bg.jpg</strong> लाई यही कोड फाइलसँगै राख्नुहोस्। टेस्टको लागि जुनसुकै ७ वा १० अंकको नम्बर हाल्न सकिन्छ (<strong>9822222222</strong> ब्लक टेस्टको लागि हो)।
+      </div>
+    </div>
+  </div>
+
+  <!-- भित्री भाग: मुख्य ड्यासबोर्ड -->
+  <div id="appContainer" class="container" style="display:none;">
+    <div class="top-bar">
+      <div>
+        <h1>घरायसी हिसाब ट्र्याकर</h1>
+        <div class="today-bs" id="todayNepaliLabel"></div>
+      </div>
+      <div class="user-pill">
+        <span id="activePhoneLabel"></span>
+        <button type="button" class="logout-btn" onclick="logoutUser()">लगआउट</button>
+      </div>
+    </div>
+
+    <div class="grid-summary">
+      <div class="stat-card">
+        <div class="stat-label">विदेशबाट आएको रकम</div>
+        <div class="stat-value amt-in" id="abroadIncome">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">घरबाट आफैँ कमाएको रकम</div>
+        <div class="stat-value amt-home" id="homeIncome">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">कुल घरायसी खर्च</div>
+        <div class="stat-value amt-out" id="totalExpense">0</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">बाँकी रकम (Balance)</div>
+        <div class="stat-value" id="balanceAmt">0</div>
+      </div>
+    </div>
+
+    <div class="stat-card" style="margin-bottom: 14px;">
+      <div class="stat-label">बाँकी समूह ऋण (कुल बाँकी साँवा)</div>
+      <div class="stat-value amt-out" id="totalLoan">0</div>
+    </div>
+
+    <div class="tabs">
+      <button type="button" class="tab-btn active" onclick="switchTab('cashflow', this)">आम्दानी / खर्च</button>
+      <button type="button" class="tab-btn" onclick="switchTab('loans', this)">समूह ऋण / किस्ता</button>
+    </div>
+
+    <!-- Tab 1: Income & Expense -->
+    <div id="cashflow" class="panel active">
+      <form id="txForm">
+        <div class="form-row">
+          <label>प्रकार</label>
+          <select id="txType" onchange="toggleCategories()">
+            <option value="income_abroad">विदेशबाट आएको रकम</option>
+            <option value="income_home">घरबाट आफैँले कमाएको रकम</option>
+            <option value="expense">घरायसी खर्च</option>
+          </select>
+        </div>
+
+        <div class="form-row" id="catRow" style="display:none;">
+          <label>खर्चको शीर्षक</label>
+          <select id="txCategory" onchange="toggleLoanSelect()">
+            <option value="खाद्यान्न र दैनिक सामान">खाद्यान्न र दैनिक सामान</option>
+            <option value="घरभाडा, बिजुली, पानी र फोन">घरभाडा, बिजुली, पानी र फोन</option>
+            <option value="शिक्षा र बालबालिका">शिक्षा र बालबालिका</option>
+            <option value="स्वास्थ्य र औषधि">स्वास्थ्य र औषधि</option>
+            <option value="चाडपर्व र सामाजिक खर्च">चाडपर्व र सामाजिक खर्च</option>
+            <option value="समूह बचत / किस्ता">समूह बचत / किस्ता</option>
+            <option value="अन्य खर्च">अन्य खर्च</option>
+          </select>
+        </div>
+
+        <div class="form-row" id="loanSelectRow" style="display:none;">
+          <label>कुन ऋणको किस्ता तिरेको हो? (ऋण छान्नुहोस्)</label>
+          <select id="txLoanId" onchange="fillSuggestedInstallment()">
+            <option value="">-- ऋण छान्नुहोस् --</option>
+          </select>
+        </div>
+
+        <div class="form-row">
+          <label>रकम</label>
+          <input type="number" id="txAmount" placeholder="जस्तै: 25000" required />
+        </div>
+
+        <div class="form-row">
+          <label>नेपाली मिति (वि.सं. साल / महिना / गते)</label>
+          <div class="bs-date-grid">
+            <select id="txBsYear"></select>
+            <select id="txBsMonth"></select>
+            <select id="txBsDay"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>विवरण / नोट</label>
+          <input type="text" id="txNote" placeholder="जस्तै: पसल/खेतीको कमाइ वा किस्ता विवरण" />
+        </div>
+        <button type="submit" class="primary-btn">हिसाब सेभ गर्नुहोस्</button>
+      </form>
+      <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+      <div id="txList"></div>
+    </div>
+
+    <!-- Tab 2: Group Loans -->
+    <div id="loans" class="panel">
+      <form id="loanForm">
+        <div class="form-row">
+          <label>समूह / ऋणको नाम</label>
+          <input type="text" id="loanGroup" placeholder="जस्तै: महिला सहकारी / आमा समूह" required />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>कुल साँवा रकम</label>
+            <input type="number" id="loanPrincipal" placeholder="जस्तै: 100000" oninput="calcLoanPreview()" required />
+          </div>
+          <div class="form-row">
+            <label>वार्षिक ब्याजदर (%)</label>
+            <input type="number" step="0.1" id="loanRate" placeholder="जस्तै: 12" value="12" oninput="calcLoanPreview()" required />
+          </div>
+        </div>
+
+        <div class="form-grid-2">
+          <div class="form-row">
+            <label>समय अवधि (महिनामा)</label>
+            <input type="number" id="loanMonths" placeholder="जस्तै: 12" value="12" oninput="calcLoanPreview()" required />
+          </div>
+          <div class="form-row">
+            <label>मासिक किस्ता (अनुमानित)</label>
+            <input type="number" id="loanInstallment" placeholder="आफैँ हिसाब हुन्छ" required />
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>ऋण लिएको नेपाली मिति (Issue Date - वि.सं.)</label>
+          <div class="bs-date-grid">
+            <select id="issueBsYear" onchange="calcLoanPreview()"></select>
+            <select id="issueBsMonth" onchange="calcLoanPreview()"></select>
+            <select id="issueBsDay" onchange="calcLoanPreview()"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>सकिने नेपाली मिति (Finish Date - वि.सं.)</label>
+          <div class="bs-date-grid">
+            <select id="finishBsYear"></select>
+            <select id="finishBsMonth"></select>
+            <select id="finishBsDay"></select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label>हालसम्म तिरिसकेको रकम</label>
+          <input type="number" id="loanPaid" placeholder="जस्तै: 0" value="0" required />
+        </div>
+
+        <div class="form-row">
+          <label>कैफियत / नोट</label>
+          <input type="text" id="loanNote" placeholder="जस्तै: प्रत्येक महिनाको ५ गते किस्ता बुझाउने" />
+        </div>
+
+        <button type="submit" class="primary-btn">ऋण विवरण सेभ गर्नुहोस्</button>
+      </form>
+      <hr style="margin:16px 0; border:none; border-top:1px solid var(--border);" />
+      <div id="loanList"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- १. नेपाली मिति (BS) सेटअप र कन्भर्टर ---
+    const NEPALI_MONTHS = [
+      "वैशाख", "जेठ", "असार", "साउन", "भदौ", "असोज",
+      "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"
+    ];
+
+    const NEPALI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
+    function toNepaliDigits(num) {
+      return String(num).replace(/\d/g, d => NEPALI_DIGITS[d]);
+    }
+
+    const BS_MONTH_DAYS = {
+      2080: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 30],
+      2081: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+      2082: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+      2083: [31, 31, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+      2084: [31, 32, 31, 32, 31, 30, 30, 30, 29, 29, 30, 31],
+      2085: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 29, 31],
+      2086: [31, 32, 31, 32, 31, 30, 30, 30, 29, 30, 30, 30],
+      2087: [31, 32, 32, 31, 31, 31, 30, 29, 30, 29, 30, 30],
+      2088: [31, 31, 32, 32, 31, 30, 30, 29, 30, 29, 30, 30]
+    };
+
+    function getTodayBS() {
+      const refAD = new Date(2023, 3, 14);
+      const now = new Date();
+      const todayAD = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      let diffDays = Math.floor((todayAD - refAD) / (1000 * 60 * 60 * 24));
+
+      let y = 2080, m = 0, d = 1;
+      if (diffDays < 0) return { year: 2083, month: 8, day: 27 };
+
+      while (diffDays > 0) {
+        const daysInMonth = (BS_MONTH_DAYS[y] && BS_MONTH_DAYS[y][m]) ? BS_MONTH_DAYS[y][m] : 30;
+        if (diffDays >= daysInMonth) {
+          diffDays -= daysInMonth;
+          m++;
+          if (m > 11) {
+            m = 0;
+            y++;
+          }
+        } else {
+          d += diffDays;
+          diffDays = 0;
+        }
+      }
+      return { year: y, month: m, day: d };
+    }
+
+    function populateBsSelectors(yearId, monthId, dayId, defaultBs) {
+      const ySel = document.getElementById(yearId);
+      const mSel = document.getElementById(monthId);
+      const dSel = document.getElementById(dayId);
+
+      ySel.innerHTML = "";
+      for (let y = 2080; y <= 2090; y++) {
+        ySel.innerHTML += `<option value="${y}">${toNepaliDigits(y)}</option>`;
+      }
+
+      mSel.innerHTML = "";
+      NEPALI_MONTHS.forEach((name, idx) => {
+        mSel.innerHTML += `<option value="${idx}">${name}</option>`;
+      });
+
+      dSel.innerHTML = "";
+      for (let d = 1; d <= 32; d++) {
+        dSel.innerHTML += `<option value="${d}">${toNepaliDigits(d)}</option>`;
+      }
+
+      if (defaultBs) {
+        ySel.value = defaultBs.year;
+        mSel.value = defaultBs.month;
+        dSel.value = defaultBs.day;
+      }
+    }
+
+    function readBsDateString(yearId, monthId, dayId) {
+      const y = Number(document.getElementById(yearId).value);
+      const mIdx = Number(document.getElementById(monthId).value);
+      const d = Number(document.getElementById(dayId).value);
+      return `${toNepaliDigits(y)} ${NEPALI_MONTHS[mIdx]} ${toNepaliDigits(d)}`;
+    }
+
+    const todayBS = getTodayBS();
+    document.getElementById("todayNepaliLabel").textContent =
+      `आजको मिति: वि.सं. ${toNepaliDigits(todayBS.year)} ${NEPALI_MONTHS[todayBS.month]} ${toNepaliDigits(todayBS.day)}`;
+
+    populateBsSelectors("txBsYear", "txBsMonth", "txBsDay", todayBS);
+    populateBsSelectors("issueBsYear", "issueBsMonth", "issueBsDay", todayBS);
+    populateBsSelectors("finishBsYear", "finishBsMonth", "finishBsDay", todayBS);
+
+    // --- २. बाहिरी लगइन र प्रयोगकर्ता नियन्त्रण ---
+    const BLOCKED_NUMBERS = ["9822222222"];
+    const SESSION_KEY = "nepal_remit_active_phone";
+    let currentPhone = localStorage.getItem(SESSION_KEY) || "";
+    let state = { transactions: [], loans: [] };
+
+    function getUserStorageKey(phone) {
+      return "nepal_remit_data_" + phone;
+    }
+
+    function checkUserAccess(phone) {
+      const cleanPhone = String(phone || "").replace(/[\s\-+]/g, "").trim();
+
+      if (!cleanPhone || cleanPhone.length < 7) {
+        return { ok: false, msg: "कृपया सही मोबाइल नम्बर हाल्नुहोस् (कम्तीमा ७ अंक)।" };
+      }
+
+      if (BLOCKED_NUMBERS.includes(cleanPhone)) {
+        return { ok: false, msg: "यो मोबाइल नम्बर हाल ब्लक (Blocked) गरिएको छ। कृपया एडमिनलाई सम्पर्क गर्नुहोस्।" };
+      }
+
+      return { ok: true, cleanPhone };
+    }
+
+    function showLoginError(msg) {
+      const box = document.getElementById("loginError");
+      box.textContent = msg;
+      box.style.display = "block";
+    }
+
+    function openAppForPhone(phone) {
+      currentPhone = phone;
+      localStorage.setItem(SESSION_KEY, phone);
+      state = JSON.parse(localStorage.getItem(getUserStorageKey(phone))) || { transactions: [], loans: [] };
+
+      document.getElementById("activePhoneLabel").textContent = phone;
+      document.getElementById("loginScreen").style.display = "none";
+      document.getElementById("appContainer").style.display = "block";
+      renderAll();
+    }
+
+    function logoutUser(reasonMsg) {
+      localStorage.removeItem(SESSION_KEY);
+      currentPhone = "";
+      document.getElementById("appContainer").style.display = "none";
+      document.getElementById("loginScreen").style.display = "flex";
+      document.getElementById("phoneInput").value = "";
+      if (reasonMsg) {
+        showLoginError(reasonMsg);
+      } else {
+        document.getElementById("loginError").style.display = "none";
+      }
+    }
+
+    if (currentPhone) {
+      const access = checkUserAccess(currentPhone);
+      if (access.ok) {
+        openAppForPhone(access.cleanPhone);
+      } else {
+        logoutUser(access.msg);
+      }
+    }
+
+    document.getElementById("loginForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const rawPhone = document.getElementById("phoneInput").value.trim();
+      const access = checkUserAccess(rawPhone);
+      if (!access.ok) {
+        showLoginError(access.msg);
+        return;
+      }
+      document.getElementById("loginError").style.display = "none";
+      openAppForPhone(access.cleanPhone);
+    });
+
+    // --- ३. भित्री ड्यासबोर्ड र ऋणको हिसाब ---
+    function calcLoanPreview() {
+      const principal = Number(document.getElementById("loanPrincipal").value) || 0;
+      const annualRate = Number(document.getElementById("loanRate").value) || 0;
+      const months = Number(document.getElementById("loanMonths").value) || 0;
+
+      const startY = Number(document.getElementById("issueBsYear").value);
+      const startM = Number(document.getElementById("issueBsMonth").value);
+      const startD = Number(document.getElementById("issueBsDay").value);
+
+      if (months > 0) {
+        const totalMonths = startM + months;
+        const endY = Math.min(2090, startY + Math.floor(totalMonths / 12));
+        const endM = totalMonths % 12;
+        document.getElementById("finishBsYear").value = endY;
+        document.getElementById("finishBsMonth").value = endM;
+        document.getElementById("finishBsDay").value = startD;
+      }
+
+      if (principal > 0 && months > 0) {
+        const totalInterest = (principal * annualRate * (months / 12)) / 100;
+        const monthly = Math.round((principal + totalInterest) / months);
+        document.getElementById("loanInstallment").value = monthly;
+      }
+    }
+
+    calcLoanPreview();
+
+    function saveState() {
+      if (!currentPhone) return;
+      localStorage.setItem(getUserStorageKey(currentPhone), JSON.stringify(state));
+      renderAll();
+    }
+
+    function switchTab(tabId, btn) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+      document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+      btn.classList.add("active");
+      document.getElementById(tabId).classList.add("active");
+    }
+
+    function toggleCategories() {
+      const type = document.getElementById("txType").value;
+      document.getElementById("catRow").style.display = type === "expense" ? "flex" : "none";
+      toggleLoanSelect();
+    }
+
+    function toggleLoanSelect() {
+      const type = document.getElementById("txType").value;
+      const cat = document.getElementById("txCategory").value;
+      const showLoan = (type === "expense" && cat === "समूह बचत / किस्ता");
+      document.getElementById("loanSelectRow").style.display = showLoan ? "flex" : "none";
+      if (showLoan) {
+        populateLoanDropdown();
+      }
+    }
+
+    function populateLoanDropdown() {
+      const select = document.getElementById("txLoanId");
+      const currentVal = select.value;
+      if (state.loans.length === 0) {
+        select.innerHTML = '<option value="">-- पहिले ऋण खण्डमा ऋण थप्नुहोस् --</option>';
+        return;
+      }
+      select.innerHTML = '<option value="">-- ऋण छान्नुहोस् --</option>' +
+        state.loans.map(l => {
+          const rem = Math.max(0, l.principal - l.paid);
+          return `<option value="${l.id}">${l.group} (बाँकी: ${rem.toLocaleString()})</option>`;
+        }).join("");
+      if (currentVal) select.value = currentVal;
+    }
+
+    function fillSuggestedInstallment() {
+      const loanId = Number(document.getElementById("txLoanId").value);
+      const loan = state.loans.find(l => l.id === loanId);
+      const amtInput = document.getElementById("txAmount");
+      if (loan && loan.installment && !amtInput.value) {
+        amtInput.value = loan.installment;
+      }
+    }
+
+    document.getElementById("txForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const type = document.getElementById("txType").value;
+      let category = "";
+      let linkedLoanId = null;
+      let linkedLoanName = "";
+
+      if (type === "expense") {
+        category = document.getElementById("txCategory").value;
+        if (category === "समूह बचत / किस्ता") {
+          linkedLoanId = Number(document.getElementById("txLoanId").value) || null;
+          const loan = state.loans.find(l => l.id === linkedLoanId);
+          if (loan) {
+            linkedLoanName = loan.group;
+          }
+        }
+      } else if (type === "income_abroad") {
+        category = "विदेशबाट आएको रकम";
+      } else {
+        category = "घरबाट आफैँ कमाएको रकम";
+      }
+
+      const amount = Number(document.getElementById("txAmount").value);
+      const date = readBsDateString("txBsYear", "txBsMonth", "txBsDay");
+      const note = document.getElementById("txNote").value.trim();
+
+      if (!amount || amount <= 0) return;
+
+      if (type === "expense" && category === "समूह बचत / किस्ता" && linkedLoanId) {
+        const loan = state.loans.find(l => l.id === linkedLoanId);
+        if (loan) {
+          loan.paid = Number(loan.paid || 0) + amount;
+        }
+      }
+
+      state.transactions.unshift({
+        id: Date.now(),
+        type,
+        category,
+        linkedLoanId,
+        linkedLoanName,
+        amount,
+        date,
+        note
+      });
+
+      this.reset();
+      populateBsSelectors("txBsYear", "txBsMonth", "txBsDay", getTodayBS());
+      toggleCategories();
+      saveState();
+    });
+
+    document.getElementById("loanForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const group = document.getElementById("loanGroup").value.trim();
+      const principal = Number(document.getElementById("loanPrincipal").value);
+      const rate = Number(document.getElementById("loanRate").value) || 0;
+      const months = Number(document.getElementById("loanMonths").value) || 0;
+      const installment = Number(document.getElementById("loanInstallment").value) || 0;
+      const issueDate = readBsDateString("issueBsYear", "issueBsMonth", "issueBsDay");
+      const finishDate = readBsDateString("finishBsYear", "finishBsMonth", "finishBsDay");
+      const paid = Number(document.getElementById("loanPaid").value) || 0;
+      const note = document.getElementById("loanNote").value.trim();
+
+      if (!group || principal <= 0) return;
+
+      state.loans.unshift({
+        id: Date.now(),
+        group,
+        principal,
+        rate,
+        months,
+        installment,
+        issueDate,
+        finishDate,
+        paid,
+        note
+      });
+
+      this.reset();
+      document.getElementById("loanRate").value = 12;
+      document.getElementById("loanMonths").value = 12;
+      document.getElementById("loanPaid").value = 0;
+      populateBsSelectors("issueBsYear", "issueBsMonth", "issueBsDay", getTodayBS());
+      calcLoanPreview();
+      saveState();
+    });
+
+    function addInstallmentPayment(id) {
+      const loan = state.loans.find(l => l.id === id);
+      if (!loan) return;
+      const payAmt = prompt(`${loan.group} को किस्ता रकम कति तिर्नुभयो?`, loan.installment || "");
+      const num = Number(payAmt);
+      if (num > 0) {
+        loan.paid += num;
+        saveState();
+      }
+    }
+
+    function deleteTx(id) {
+      const tx = state.transactions.find(t => t.id === id);
+      if (tx && tx.type === "expense" && tx.category === "समूह बचत / किस्ता" && tx.linkedLoanId) {
+        const loan = state.loans.find(l => l.id === tx.linkedLoanId);
+        if (loan) {
+          loan.paid = Math.max(0, Number(loan.paid || 0) - Number(tx.amount || 0));
+        }
+      }
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+    }
+
+    function deleteLoan(id) {
+      state.loans = state.loans.filter(l => l.id !== id);
+      saveState();
+    }
+
+    function renderAll() {
+      populateLoanDropdown();
+
+      const abroad = state.transactions.filter(t => t.type === "income_abroad").reduce((s, t) => s + t.amount, 0);
+      const home = state.transactions.filter(t => t.type === "income_home").reduce((s, t) => s + t.amount, 0);
+      const expense = state.transactions.filter(t => t.type === "expense").reduce((s, t) => s + t.amount, 0);
+      const balance = (abroad + home) - expense;
+      const remainingLoan = state.loans.reduce((s, l) => s + Math.max(0, l.principal - l.paid), 0);
+
+      document.getElementById("abroadIncome").textContent = abroad.toLocaleString();
+      document.getElementById("homeIncome").textContent = home.toLocaleString();
+      document.getElementById("totalExpense").textContent = expense.toLocaleString();
+      document.getElementById("balanceAmt").textContent = balance.toLocaleString();
+      document.getElementById("totalLoan").textContent = remainingLoan.toLocaleString();
+
+      const txList = document.getElementById("txList");
+      txList.innerHTML = state.transactions.length === 0
+        ? '<p class="meta">अहिलेसम्म कुनै हिसाब थपिएको छैन।</p>'
+        : state.transactions.map(t => {
+          let amtClass = "amt-out";
+          let sign = "-";
+          if (t.type === "income_abroad") { amtClass = "amt-in"; sign = "+"; }
+          if (t.type === "income_home") { amtClass = "amt-home"; sign = "+"; }
+
+          const loanTag = t.linkedLoanName ? ` <span class="badge">ऋण: ${t.linkedLoanName}</span>` : "";
+
+          return `
+            <div class="list-item">
+              <div>
+                <div><strong>${t.category}</strong>${loanTag} ${t.note ? "- " + t.note : ""}</div>
+                <div class="meta">वि.सं. ${t.date}</div>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <span class="${amtClass}">${sign}${t.amount.toLocaleString()}</span>
+                <button type="button" class="del-btn" onclick="deleteTx(${t.id})">मेटाउनुहोस्</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+      const loanList = document.getElementById("loanList");
+      loanList.innerHTML = state.loans.length === 0
+        ? '<p class="meta">अहिलेसम्म कुनै समूह ऋण थपिएको छैन।</p>'
+        : state.loans.map(l => {
+          const rem = Math.max(0, l.principal - l.paid);
+          return `
+            <div class="loan-card">
+              <div class="loan-header">
+                <strong>${l.group}</strong>
+                <span class="amt-out">बाँकी: ${rem.toLocaleString()}</span>
+              </div>
+              <div class="loan-details">
+                <div>कुल साँवा: <strong>${l.principal.toLocaleString()}</strong> | ब्याजदर: <strong>${l.rate}%</strong> | अवधि: <strong>${l.months} महिना</strong></div>
+                <div>सुरु मिति: <strong>वि.सं. ${l.issueDate || "-"}</strong> | सकिने मिति: <strong>वि.सं. ${l.finishDate || "-"}</strong></div>
+                <div>तिरिसकेको: <strong>${l.paid.toLocaleString()}</strong> ${l.note ? "| " + l.note : ""}</div>
+                <div class="badge">मासिक किस्ता: ${Number(l.installment || 0).toLocaleString()}</div>
+              </div>
+              <div class="btn-group">
+                <button type="button" class="pay-btn" onclick="addInstallmentPayment(${l.id})">+ किस्ता तिर्नुहोस्</button>
+                <button type="button" class="del-btn" onclick="deleteLoan(${l.id})">मेटाउनुहोस्</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+    }
+  </script>
+</body>
+</html>
