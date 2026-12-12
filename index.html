@@ -141,7 +141,7 @@
     <div class="login-box">
       <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
       <div class="login-title">घरायसी हिसाब तथा समूह ऋण एप</div>
-      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न +977986-3472449 नम्बरबाट लगइन गर्नुहोस्।</div>
+      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न +977986-3472449 नम्बरबाट १४/१२/२०२६ सम्म लगइन गर्नुहोस्।</div>
 
       <div id="loginError" class="error-msg"></div>
 
@@ -416,6 +416,7 @@
 
     // --- २. बाहिरी लगइन र प्रयोगकर्ता नियन्त्रण ---
     const ALLOWED_LOGIN_PHONE = "9779863472449";
+    const LOGIN_VALID_THROUGH = "2026-12-14";
     const SESSION_KEY = "nepal_remit_active_phone";
     let currentPhone = localStorage.getItem(SESSION_KEY) || "";
     let state = { transactions: [], loans: [] };
@@ -429,6 +430,16 @@
 
       if (!cleanPhone || cleanPhone.length < 7) {
         return { ok: false, msg: "कृपया सही मोबाइल नम्बर हाल्नुहोस् (कम्तीमा ७ अंक)।" };
+      }
+
+      const now = new Date();
+      const localToday = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+      ].join("-");
+      if (localToday > LOGIN_VALID_THROUGH) {
+        return { ok: false, msg: "यो नम्बरबाट लगइन गर्ने अवधि १४/१२/२०२६ मा समाप्त भएको छ।" };
       }
 
       if (cleanPhone !== ALLOWED_LOGIN_PHONE) {
