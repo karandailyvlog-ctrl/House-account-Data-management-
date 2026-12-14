@@ -74,6 +74,28 @@
       margin-bottom: 12px;
       display: none;
     }
+    .login-link {
+      display: block;
+      margin-top: 12px;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--primary);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      width: 100%;
+    }
+    .password-hint {
+      display: none;
+      margin-top: 12px;
+      padding: 10px;
+      border-radius: 8px;
+      background: #e0f2fe;
+      color: #075985;
+      font-size: 0.85rem;
+    }
 
     .container { max-width: 680px; margin: 0 auto; }
 
@@ -88,6 +110,15 @@
     }
     h1 { font-size: 1.15rem; margin: 0; color: var(--primary); }
     .today-bs { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
+    .welcome-message {
+      margin-bottom: 12px;
+      padding: 11px 12px;
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: var(--primary);
+      font-weight: 600;
+    }
     .user-pill {
       display: flex;
       align-items: center;
@@ -114,6 +145,7 @@
     .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .stat-label { font-size: 0.78rem; color: var(--muted); }
     .stat-value { font-size: 1.12rem; font-weight: 700; margin-top: 4px; }
+    .reward-notice { margin: -6px 0 14px; color: var(--accent); }
     .tabs { display: flex; gap: 8px; margin-bottom: 14px; }
     .tab-btn { flex: 1; padding: 10px; border: 1px solid var(--border); background: var(--card); border-radius: 8px; font-weight: 600; cursor: pointer; }
     .tab-btn.active { background: var(--primary); color: #fff; border-color: var(--primary); }
@@ -142,26 +174,49 @@
 </head>
 <body>
 
-  <!-- बाहिरी भाग: तस्बिर ब्याकग्राउन्ड सहितको मोबाइल नम्बर लगइन स्क्रिन -->
+  <!-- बाहिरी भाग: तस्बिर ब्याकग्राउन्ड सहितको लगइन स्क्रिन -->
   <div id="loginScreen" class="login-bg-wrapper">
     <div class="login-box">
       <div class="login-credit">Developer by Karan</div>
       <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
       <div class="login-title">घरायसी हिसाब तथा समूह ऋण एप</div>
-      <div class="login-sub">विदेशबाट आएको रकम, घरायसी खर्च र समूहको किस्ता हिसाब सुरक्षित राख्न +977986-3472449 नम्बरबाट १४/१२/२०२६ सम्म लगइन गर्नुहोस्।</div>
+      <div class="login-sub">आफ्नो account बनाएर आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।</div>
 
       <div id="loginError" class="error-msg"></div>
+      <div id="passwordHint" class="password-hint" role="status"></div>
 
       <form id="loginForm">
         <div class="form-row">
-          <label>मोबाइल नम्बर</label>
-          <input type="tel" id="phoneInput" value="+977986-3472449" placeholder="+977986-3472449" required />
+          <label for="loginUsername">Username</label>
+          <input type="text" id="loginUsername" autocomplete="username" required />
         </div>
-        <button type="submit" class="primary-btn">एप खोल्नुहोस् (Activate)</button>
+        <div class="form-row">
+          <label for="loginPassword">Password</label>
+          <input type="password" id="loginPassword" autocomplete="current-password" required />
+        </div>
+        <button type="submit" class="primary-btn">लगइन गर्नुहोस्</button>
       </form>
 
+      <form id="createAccountForm" style="display:none;">
+        <div class="form-row">
+          <label for="newUsername">Username</label>
+          <input type="text" id="newUsername" autocomplete="username" minlength="3" required />
+        </div>
+        <div class="form-row">
+          <label for="newPassword">Password (कम्तीमा ६ अक्षर)</label>
+          <input type="password" id="newPassword" autocomplete="new-password" minlength="6" required />
+        </div>
+        <div class="form-row">
+          <label for="newPasswordHint">Password hint (पासवर्ड सम्झाउने संकेत)</label>
+          <input type="text" id="newPasswordHint" maxlength="120" required />
+        </div>
+        <button type="submit" class="primary-btn">Account बनाउनुहोस्</button>
+      </form>
+      <button type="button" class="login-link" id="toggleAccountForm">नयाँ account बनाउनुहोस्</button>
+      <button type="button" class="login-link" id="showPasswordHint">Password hint हेर्नुहोस्</button>
+
       <div class="meta" style="margin-top: 12px;">
-        * तस्बिर देखाउन <strong>login-bg.jpg</strong> लाई यही कोड फाइलसँगै राख्नुहोस्।
+        * Account र हिसाब यो browser/device मा मात्र सुरक्षित हुन्छ। तस्बिर देखाउन <strong>login-bg.jpg</strong> यही कोड फाइलसँगै राख्नुहोस्।
       </div>
     </div>
   </div>
@@ -178,6 +233,7 @@
         <button type="button" class="logout-btn" onclick="logoutUser()">लगआउट</button>
       </div>
     </div>
+    <div class="welcome-message" id="welcomeMessage" role="status"></div>
 
     <div class="grid-summary">
       <div class="stat-card">
@@ -196,7 +252,12 @@
         <div class="stat-label">बाँकी रकम (Balance)</div>
         <div class="stat-value" id="balanceAmt">0</div>
       </div>
+      <div class="stat-card">
+        <div class="stat-label">मेरो Coins</div>
+        <div class="stat-value" id="coinBalance">0</div>
+      </div>
     </div>
+    <div class="meta reward-notice" id="dailyRewardNotice" role="status" style="display:none;"></div>
 
     <div class="stat-card" style="margin-bottom: 14px;">
       <div class="stat-label">बाँकी समूह ऋण (कुल बाँकी साँवा)</div>
@@ -421,39 +482,38 @@
     populateBsSelectors("issueBsYear", "issueBsMonth", "issueBsDay", todayBS);
     populateBsSelectors("finishBsYear", "finishBsMonth", "finishBsDay", todayBS);
 
-    // --- २. बाहिरी लगइन र प्रयोगकर्ता नियन्त्रण ---
-    const ALLOWED_LOGIN_PHONE = "9779863472449";
-    const LOGIN_VALID_THROUGH = "2026-12-14";
-    const SESSION_KEY = "nepal_remit_active_phone";
-    let currentPhone = localStorage.getItem(SESSION_KEY) || "";
+    // --- २. Account लगइन र प्रयोगकर्ता नियन्त्रण ---
+    const ACCOUNTS_KEY = "nepal_remit_accounts";
+    const SESSION_KEY = "nepal_remit_active_username";
+    let currentUsername = localStorage.getItem(SESSION_KEY) || "";
     let state = { transactions: [], loans: [] };
 
-    function getUserStorageKey(phone) {
-      return "nepal_remit_data_" + phone;
+    function normalizeUsername(username) {
+      return String(username || "").trim().toLowerCase();
     }
 
-    function checkUserAccess(phone) {
-      const cleanPhone = String(phone || "").replace(/[\s\-+]/g, "").trim();
+    function getUserStorageKey(username) {
+      return "nepal_remit_data_" + normalizeUsername(username);
+    }
 
-      if (!cleanPhone || cleanPhone.length < 7) {
-        return { ok: false, msg: "कृपया सही मोबाइल नम्बर हाल्नुहोस् (कम्तीमा ७ अंक)।" };
-      }
+    function hashPassword(password) {
+      return crypto.subtle.digest("SHA-256", new TextEncoder().encode(password))
+        .then(hash => Array.from(new Uint8Array(hash), byte => byte.toString(16).padStart(2, "0")).join(""));
+    }
 
+    function grantDailyReward(account, accounts) {
       const now = new Date();
-      const localToday = [
+      const today = [
         now.getFullYear(),
         String(now.getMonth() + 1).padStart(2, "0"),
         String(now.getDate()).padStart(2, "0")
       ].join("-");
-      if (localToday > LOGIN_VALID_THROUGH) {
-        return { ok: false, msg: "यो नम्बरबाट लगइन गर्ने अवधि १४/१२/२०२६ मा समाप्त भएको छ।" };
-      }
+      if (account.lastDailyRewardDate === today) return false;
 
-      if (cleanPhone !== ALLOWED_LOGIN_PHONE) {
-        return { ok: false, msg: "यो एपमा +977986-3472449 नम्बरबाट मात्र लगइन गर्न सकिन्छ।" };
-      }
-
-      return { ok: true, cleanPhone };
+      account.coins = Number(account.coins || 0) + 2;
+      account.lastDailyRewardDate = today;
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+      return true;
     }
 
     function showLoginError(msg) {
@@ -462,49 +522,127 @@
       box.style.display = "block";
     }
 
-    function openAppForPhone(phone) {
-      currentPhone = phone;
-      localStorage.setItem(SESSION_KEY, phone);
-      state = JSON.parse(localStorage.getItem(getUserStorageKey(phone))) || { transactions: [], loans: [] };
+    function hideLoginMessages() {
+      document.getElementById("loginError").style.display = "none";
+      document.getElementById("passwordHint").style.display = "none";
+    }
 
-      document.getElementById("activePhoneLabel").textContent = phone;
+    function openAppForUsername(username, rewardEarned = false) {
+      currentUsername = normalizeUsername(username);
+      localStorage.setItem(SESSION_KEY, currentUsername);
+      state = JSON.parse(localStorage.getItem(getUserStorageKey(currentUsername))) || { transactions: [], loans: [] };
+
+      document.getElementById("activePhoneLabel").textContent = username;
+      document.getElementById("welcomeMessage").textContent = `नमस्ते, ${username}! तपाईंलाई यो एपमा स्वागत छ।`;
+      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      document.getElementById("coinBalance").textContent = Number(accounts[currentUsername]?.coins || 0).toLocaleString();
+      const rewardNotice = document.getElementById("dailyRewardNotice");
+      rewardNotice.textContent = rewardEarned ? "आजको login reward: २ Coins प्राप्त भयो।" : "";
+      rewardNotice.style.display = rewardEarned ? "block" : "none";
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("appContainer").style.display = "block";
       renderAll();
     }
 
+    function setAccountFormMode(creatingAccount) {
+      document.getElementById("loginForm").style.display = creatingAccount ? "none" : "block";
+      document.getElementById("createAccountForm").style.display = creatingAccount ? "block" : "none";
+      document.getElementById("toggleAccountForm").textContent =
+        creatingAccount ? "लगइनमा फर्कनुहोस्" : "नयाँ account बनाउनुहोस्";
+      document.getElementById("showPasswordHint").style.display = creatingAccount ? "none" : "block";
+      hideLoginMessages();
+    }
+
     function logoutUser(reasonMsg) {
       localStorage.removeItem(SESSION_KEY);
-      currentPhone = "";
+      currentUsername = "";
       document.getElementById("appContainer").style.display = "none";
       document.getElementById("loginScreen").style.display = "flex";
-      document.getElementById("phoneInput").value = "+977986-3472449";
+      document.getElementById("loginForm").reset();
+      document.getElementById("createAccountForm").reset();
+      document.getElementById("loginForm").style.display = "block";
+      document.getElementById("createAccountForm").style.display = "none";
+      document.getElementById("toggleAccountForm").textContent = "नयाँ account बनाउनुहोस्";
+      document.getElementById("showPasswordHint").style.display = "block";
       if (reasonMsg) {
         showLoginError(reasonMsg);
       } else {
-        document.getElementById("loginError").style.display = "none";
+        hideLoginMessages();
       }
     }
 
-    if (currentPhone) {
-      const access = checkUserAccess(currentPhone);
-      if (access.ok) {
-        openAppForPhone(access.cleanPhone);
+    const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+    if (currentUsername) {
+      if (accounts[currentUsername]) {
+        openAppForUsername(currentUsername);
       } else {
-        logoutUser(access.msg);
+        logoutUser("कृपया आफ्नो account मा लगइन गर्नुहोस्।");
       }
+    } else if (Object.keys(accounts).length === 0) {
+      setAccountFormMode(true);
     }
 
     document.getElementById("loginForm").addEventListener("submit", function(e) {
       e.preventDefault();
-      const rawPhone = document.getElementById("phoneInput").value.trim();
-      const access = checkUserAccess(rawPhone);
-      if (!access.ok) {
-        showLoginError(access.msg);
+      const username = normalizeUsername(document.getElementById("loginUsername").value);
+      const password = document.getElementById("loginPassword").value;
+      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+
+      hashPassword(password).then(passwordHash => {
+        if (!accounts[username] || accounts[username].passwordHash !== passwordHash) {
+          showLoginError("Username वा password मिलेन।");
+          return;
+        }
+        hideLoginMessages();
+        const rewardEarned = grantDailyReward(accounts[username], accounts);
+        openAppForUsername(accounts[username].username, rewardEarned);
+      }).catch(() => showLoginError("Password जाँच गर्न सकिएन। सुरक्षित browser मा फेरि प्रयास गर्नुहोस्।"));
+    });
+
+    document.getElementById("createAccountForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      const username = document.getElementById("newUsername").value.trim();
+      const normalizedUsername = normalizeUsername(username);
+      const password = document.getElementById("newPassword").value;
+      const hint = document.getElementById("newPasswordHint").value.trim();
+      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+
+      if (normalizedUsername.length < 3 || password.length < 6 || !hint) {
+        showLoginError("Username कम्तीमा ३ अक्षर, password कम्तीमा ६ अक्षर र password hint लेख्नुहोस्।");
+        return;
+      }
+
+      if (accounts[normalizedUsername]) {
+        showLoginError("यो username पहिले नै प्रयोगमा छ। अर्को username छान्नुहोस्।");
+        return;
+      }
+
+      hashPassword(password).then(passwordHash => {
+        accounts[normalizedUsername] = { username, passwordHash, hint, coins: 0 };
+        const rewardEarned = grantDailyReward(accounts[normalizedUsername], accounts);
+        localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+        this.reset();
+        hideLoginMessages();
+        openAppForUsername(username, rewardEarned);
+      }).catch(() => showLoginError("Account बनाउन सकिएन। सुरक्षित browser मा फेरि प्रयास गर्नुहोस्।"));
+    });
+
+    document.getElementById("toggleAccountForm").addEventListener("click", function() {
+      setAccountFormMode(document.getElementById("createAccountForm").style.display === "none");
+    });
+
+    document.getElementById("showPasswordHint").addEventListener("click", function() {
+      const username = normalizeUsername(document.getElementById("loginUsername").value);
+      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      const hintBox = document.getElementById("passwordHint");
+      if (!accounts[username]) {
+        showLoginError("पहिले Username लेख्नुहोस्। Account भेटिएन भने नयाँ account बनाउनुहोस्।");
+        hintBox.style.display = "none";
         return;
       }
       document.getElementById("loginError").style.display = "none";
-      openAppForPhone(access.cleanPhone);
+      hintBox.textContent = `तपाईंको password hint: ${accounts[username].hint}`;
+      hintBox.style.display = "block";
     });
 
     // --- ३. भित्री ड्यासबोर्ड र ऋणको हिसाब ---
@@ -536,8 +674,8 @@
     calcLoanPreview();
 
     function saveState() {
-      if (!currentPhone) return;
-      localStorage.setItem(getUserStorageKey(currentPhone), JSON.stringify(state));
+      if (!currentUsername) return;
+      localStorage.setItem(getUserStorageKey(currentUsername), JSON.stringify(state));
       renderAll();
     }
 
