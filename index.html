@@ -132,6 +132,8 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
       font-size: 0.8rem;
       background: #e0e7ff;
       color: var(--primary);
@@ -141,6 +143,16 @@
     }
     .logout-btn {
       background: var(--danger);
+      color: #fff;
+      border: none;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .export-btn {
+      background: var(--primary);
       color: #fff;
       border: none;
       border-radius: 6px;
@@ -240,6 +252,8 @@
       </div>
       <div class="user-pill">
         <span id="activePhoneLabel"></span>
+        <button type="button" class="export-btn" onclick="downloadUserData()">डाटा डाउनलोड</button>
+        <button type="button" class="export-btn" onclick="downloadUserDataCsv()">Excel CSV</button>
         <button type="button" class="logout-btn" onclick="logoutUser()">लगआउट</button>
       </div>
     </div>
@@ -687,6 +701,73 @@
       if (!currentUsername) return;
       localStorage.setItem(getUserStorageKey(currentUsername), JSON.stringify(state));
       renderAll();
+    }
+
+    function downloadUserData() {
+      if (!currentUsername) return;
+
+      const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      const account = accounts[currentUsername] || {};
+      const exportData = {
+        app: "मेरो घरको बैंक",
+        exportedAt: new Date().toISOString(),
+        user: {
+          username: account.username || currentUsername,
+          coins: Number(account.coins || 0)
+        },
+        transactions: state.transactions,
+        loans: state.loans
+      };
+      downloadFile(
+        JSON.stringify(exportData, null, 2),
+        "application/json;charset=utf-8",
+        `ghar-ko-bank-backup-${new Date().toISOString().slice(0, 10)}.json`
+      );
+    }
+
+    function downloadUserDataCsv() {
+      if (!currentUsername) return;
+
+      const columns = [
+        "Record type", "ID", "Transaction type", "Category / group", "Amount",
+        "Date (B.S.)", "Linked loan", "Note", "Principal", "Annual rate (%)",
+        "Term (months)", "Monthly installment", "Paid"
+      ];
+      const rows = [
+        ...state.transactions.map(transaction => [
+          "Transaction", transaction.id, transaction.type, transaction.category,
+          transaction.amount, transaction.date, transaction.linkedLoanName,
+          transaction.note
+        ]),
+        ...state.loans.map(loan => [
+          "Loan", loan.id, "", loan.group, "", loan.issueDate, "", loan.note,
+          loan.principal, loan.rate, loan.months, loan.installment, loan.paid
+        ])
+      ];
+      const csvCell = value => {
+        const text = value == null ? "" : String(value);
+        return /[",\r\n]/.test(text) ? `"${text.replace(/"/g, '""')}"` : text;
+      };
+      const csv = "\uFEFF" + [columns, ...rows]
+        .map(row => row.map(csvCell).join(","))
+        .join("\r\n");
+      downloadFile(
+        csv,
+        "text/csv;charset=utf-8",
+        `ghar-ko-bank-data-${new Date().toISOString().slice(0, 10)}.csv`
+      );
+    }
+
+    function downloadFile(content, mimeType, fileName) {
+      const file = new Blob([content], { type: mimeType });
+      const downloadUrl = URL.createObjectURL(file);
+      const link = document.createElement("a");
+      link.href = downloadUrl;
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      window.setTimeout(() => URL.revokeObjectURL(downloadUrl), 0);
     }
 
     function switchTab(tabId, btn) {
