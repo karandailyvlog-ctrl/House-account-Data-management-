@@ -121,12 +121,21 @@
     .today-bs { font-size: 0.8rem; color: var(--accent); font-weight: 600; margin-top: 2px; }
     .welcome-message {
       margin-bottom: 12px;
-      padding: 11px 12px;
-      border: 1px solid #bfdbfe;
+      min-height: 96px;
+      display: flex;
+      align-items: flex-end;
+      padding: 12px 14px;
+      border: 1px solid rgba(30, 64, 175, 0.35);
       border-radius: 10px;
-      background: #eff6ff;
-      color: var(--primary);
+      background-image:
+        linear-gradient(90deg, rgba(15, 23, 42, 0.72), rgba(15, 23, 42, 0.12)),
+        url("dashboard-bg.jpg");
+      background-size: cover;
+      background-position: center 34%;
+      background-repeat: no-repeat;
+      color: #fff;
       font-weight: 600;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.75);
     }
     .user-pill {
       display: flex;
