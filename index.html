@@ -4,6 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>मेरो घरको बैंक</title>
+  <meta name="description" content="आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।" />
+  <meta name="theme-color" content="#1e40af" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="घरको बैंक" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icons/icon-192.png" type="image/png" />
+  <link rel="apple-touch-icon" href="./icons/icon-192.png" />
   <style>
     :root {
       --bg: #f4f6f9;
@@ -87,6 +95,7 @@
       text-align: center;
       width: 100%;
     }
+    [hidden] { display: none !important; }
     .password-hint {
       display: none;
       margin-top: 12px;
@@ -181,6 +190,7 @@
       <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
       <div class="login-title">मेरो घरको बैंक</div>
       <div class="login-sub">आफ्नो account बनाएर आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।</div>
+      <button type="button" class="login-link" id="installAppButton" hidden>एप इन्स्टल गर्नुहोस्</button>
 
       <div id="loginError" class="error-msg"></div>
       <div id="passwordHint" class="password-hint" role="status"></div>
@@ -906,6 +916,35 @@
             </div>
           `;
         }).join("");
+    }
+
+    let deferredInstallPrompt = null;
+    const installAppButton = document.getElementById("installAppButton");
+
+    window.addEventListener("beforeinstallprompt", event => {
+      event.preventDefault();
+      deferredInstallPrompt = event;
+      installAppButton.hidden = false;
+    });
+
+    installAppButton.addEventListener("click", async () => {
+      if (!deferredInstallPrompt) return;
+      deferredInstallPrompt.prompt();
+      await deferredInstallPrompt.userChoice;
+      deferredInstallPrompt = null;
+      installAppButton.hidden = true;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredInstallPrompt = null;
+      installAppButton.hidden = true;
+    });
+
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./service-worker.js")
+          .catch(error => console.error("Service worker registration failed:", error));
+      });
     }
   </script>
 </body>
