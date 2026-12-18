@@ -160,6 +160,16 @@
       font-weight: 600;
       cursor: pointer;
     }
+    .language-btn {
+      background: #e0e7ff;
+      color: var(--primary);
+      border: none;
+      border-radius: 6px;
+      padding: 6px 10px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
     .export-btn {
       background: var(--primary);
       color: #fff;
@@ -214,6 +224,7 @@
   <!-- बाहिरी भाग: तस्बिर ब्याकग्राउन्ड सहितको लगइन स्क्रिन -->
   <div id="loginScreen" class="login-bg-wrapper">
     <div class="login-box">
+      <button type="button" class="language-btn" onclick="toggleLanguage()" style="float:right;" aria-label="Change language">English</button>
       <div class="login-credit">Developer by Karan</div>
       <div class="login-badge">रेमिट्यान्स • घरायसी खर्च • समूह ऋण</div>
       <div class="login-title">मेरो घरको बैंक</div>
@@ -266,6 +277,7 @@
         <h1>मेरो घरको बैंक</h1>
         <div class="today-bs" id="todayNepaliLabel"></div>
       </div>
+      <button type="button" class="language-btn" onclick="toggleLanguage()" aria-label="Change language">English</button>
       <div class="user-pill">
         <span id="activePhoneLabel"></span>
       </div>
@@ -439,6 +451,178 @@
       "कात्तिक", "मंसिर", "पुस", "माघ", "फागुन", "चैत"
     ];
 
+    const ENGLISH_MONTHS = [
+      "Baisakh", "Jestha", "Ashadh", "Shrawan", "Bhadra", "Ashwin",
+      "Kartik", "Mangsir", "Poush", "Magh", "Falgun", "Chaitra"
+    ];
+    const TRANSLATIONS = {
+      "मेरो घरको बैंक": "My Household Bank",
+      "आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।": "Track income, household expenses, and group loans.",
+      "रेमिट्यान्स • घरायसी खर्च • समूह ऋण": "Remittance • Household Expenses • Group Loans",
+      "आफ्नो account बनाएर आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।": "Create an account to track income, household expenses, and group loans.",
+      "एप इन्स्टल गर्नुहोस्": "Install app",
+      "लगइन गर्नुहोस्": "Log in",
+      "Password (कम्तीमा ६ अक्षर)": "Password (at least 6 characters)",
+      "Password hint (पासवर्ड सम्झाउने संकेत)": "Password hint",
+      "Account बनाउनुहोस्": "Create account",
+      "नयाँ account बनाउनुहोस्": "Create a new account",
+      "लगइनमा फर्कनुहोस्": "Back to log in",
+      "Password hint हेर्नुहोस्": "Show password hint",
+      "* Account र हिसाब यो browser/device मा मात्र सुरक्षित हुन्छ। तस्बिर देखाउन": "* Your account and records are stored only in this browser/device. To display the photo, keep",
+      "यही कोड फाइलसँगै राख्नुहोस्।": "in the same folder as this code file.",
+      "आजको मिति: वि.सं. ": "Today's date: B.S. ",
+      "विदेशबाट आएको रकम": "Income from abroad",
+      "घरबाट आफैँ कमाएको रकम": "Income earned locally",
+      "कुल घरायसी खर्च": "Total household expenses",
+      "बाँकी रकम (Balance)": "Remaining balance",
+      "मेरो Coins": "My coins",
+      "आजको login reward: २ Coins प्राप्त भयो।": "Today's login reward: 2 coins received.",
+      "बाँकी समूह ऋण (कुल बाँकी साँवा)": "Outstanding group loans (remaining principal)",
+      "आम्दानी / खर्च": "Income / Expenses",
+      "समूह ऋण / किस्ता": "Group Loans / Installments",
+      "प्रकार": "Type",
+      "घरबाट आफैँले कमाएको रकम": "Income earned locally",
+      "घरायसी खर्च": "Household expense",
+      "खर्चको शीर्षक": "Expense category",
+      "खाद्यान्न र दैनिक सामान": "Food and daily essentials",
+      "घरभाडा, बिजुली, पानी र फोन": "Rent, electricity, water, and phone",
+      "शिक्षा र बालबालिका": "Education and children",
+      "स्वास्थ्य र औषधि": "Health and medicine",
+      "चाडपर्व र सामाजिक खर्च": "Festivals and social expenses",
+      "समूह बचत / किस्ता": "Group savings / installment",
+      "अन्य खर्च": "Other expenses",
+      "कुन ऋणको किस्ता तिरेको हो? (ऋण छान्नुहोस्)": "Which loan was this installment for? (Select a loan)",
+      "-- ऋण छान्नुहोस् --": "-- Select a loan --",
+      "रकम": "Amount",
+      "नेपाली मिति (वि.सं. साल / महिना / गते)": "Nepali date (B.S. year / month / day)",
+      "विवरण / नोट": "Description / Note",
+      "जस्तै: पसल/खेतीको कमाइ वा किस्ता विवरण": "e.g. shop/farm income or installment details",
+      "जस्तै: 25000": "e.g. 25000",
+      "हिसाब सेभ गर्नुहोस्": "Save record",
+      "समूह / ऋणको नाम": "Group / Loan name",
+      "जस्तै: महिला सहकारी / आमा समूह": "e.g. Women's cooperative / mothers' group",
+      "जस्तै: 100000": "e.g. 100000",
+      "जस्तै: 12": "e.g. 12",
+      "जस्तै: 0": "e.g. 0",
+      "कुल साँवा रकम": "Total principal",
+      "वार्षिक ब्याजदर (%)": "Annual interest rate (%)",
+      "समय अवधि (महिनामा)": "Term (months)",
+      "मासिक किस्ता (अनुमानित)": "Monthly installment (estimated)",
+      "आफैँ हिसाब हुन्छ": "Calculated automatically",
+      "ऋण लिएको नेपाली मिति (Issue Date - वि.सं.)": "Loan issue date (B.S.)",
+      "सकिने नेपाली मिति (Finish Date - वि.सं.)": "Loan end date (B.S.)",
+      "हालसम्म तिरिसकेको रकम": "Amount paid so far",
+      "कैफियत / नोट": "Remarks / Note",
+      "जस्तै: प्रत्येक महिनाको ५ गते किस्ता बुझाउने": "e.g. Pay installment on the 5th of each month",
+      "ऋण विवरण सेभ गर्नुहोस्": "Save loan details",
+      "डाटा डाउनलोड": "Download data",
+      "Excel CSV": "Excel CSV",
+      "लगआउट": "Log out",
+      "Username वा password मिलेन।": "Username or password is incorrect.",
+      "Password जाँच गर्न सकिएन। सुरक्षित browser मा फेरि प्रयास गर्नुहोस्।": "Could not verify the password. Please try again in a secure browser.",
+      "Username कम्तीमा ३ अक्षर, password कम्तीमा ६ अक्षर र password hint लेख्नुहोस्।": "Enter a username of at least 3 characters, a password of at least 6 characters, and a password hint.",
+      "यो username पहिले नै प्रयोगमा छ। अर्को username छान्नुहोस्।": "That username is already taken. Please choose another.",
+      "Account बनाउन सकिएन। सुरक्षित browser मा फेरि प्रयास गर्नुहोस्।": "Could not create the account. Please try again in a secure browser.",
+      "कृपया आफ्नो account मा लगइन गर्नुहोस्।": "Please log in to your account.",
+      "पहिले Username लेख्नुहोस्। Account भेटिएन भने नयाँ account बनाउनुहोस्।": "Enter your username first. If you don't have an account, create one.",
+      "तपाईंको password hint: ": "Your password hint: ",
+      "-- पहिले ऋण खण्डमा ऋण थप्नुहोस् --": "-- Add a loan in the Group Loans tab first --",
+      "-- ऋण छान्नुहोस् --": "-- Select a loan --",
+      "बाँकी: ": "Remaining: ",
+      "ऋण: ": "Loan: ",
+      "वि.सं. ": "B.S. ",
+      "अहिलेसम्म कुनै हिसाब थपिएको छैन।": "No records have been added yet.",
+      "अहिलेसम्म कुनै समूह ऋण थपिएको छैन।": "No group loans have been added yet.",
+      "बाँकी": "Remaining",
+      "कुल साँवा:": "Principal:",
+      "ब्याजदर:": "Interest rate:",
+      "अवधि:": "Term:",
+      "महिना": "months",
+      "सुरु मिति:": "Start date:",
+      "सकिने मिति:": "End date:",
+      "तिरिसकेको:": "Paid:",
+      "मासिक किस्ता:": "Monthly installment:",
+      "+ किस्ता तिर्नुहोस्": "+ Record installment",
+      "मेटाउनुहोस्": "Delete",
+      " को किस्ता रकम कति तिर्नुभयो?": "'s installment amount paid:"
+    };
+    const NEPALI_TRANSLATIONS = Object.fromEntries(
+      Object.entries(TRANSLATIONS).map(([nepali, english]) => [english, nepali])
+    );
+    let currentLanguage = localStorage.getItem("nepal_remit_language") === "en" ? "en" : "ne";
+
+    function translateText(text) {
+      const translations = currentLanguage === "en" ? TRANSLATIONS : NEPALI_TRANSLATIONS;
+      return translations[text] || text;
+    }
+
+    function localizeDigits(value) {
+      return currentLanguage === "en"
+        ? String(value).replace(/[०-९]/g, digit => String("०१२३४५६७८९".indexOf(digit)))
+        : toNepaliDigits(value);
+    }
+
+    function getBsMonthName(index) {
+      return (currentLanguage === "en" ? ENGLISH_MONTHS : NEPALI_MONTHS)[index];
+    }
+
+    function formatBsDate(date) {
+      return String(date || "-")
+        .replace(/[०-९]/g, digit => localizeDigits("०१२३४५६७८९".indexOf(digit)))
+        .replace(new RegExp(NEPALI_MONTHS.join("|"), "g"), month => getBsMonthName(NEPALI_MONTHS.indexOf(month)));
+    }
+
+    function renderTodayLabel() {
+      document.getElementById("todayNepaliLabel").textContent =
+        `${translateText("आजको मिति: वि.सं. ")}${localizeDigits(todayBS.year)} ${getBsMonthName(todayBS.month)} ${localizeDigits(todayBS.day)}`;
+    }
+
+    function renderWelcomeMessage() {
+      const username = document.getElementById("activePhoneLabel").textContent;
+      if (!username) return;
+      document.getElementById("welcomeMessage").textContent = currentLanguage === "en"
+        ? `Hello, ${username}! Welcome to the app.`
+        : `नमस्ते, ${username}! तपाईंलाई यो एपमा स्वागत छ।`;
+    }
+
+    function translatePage() {
+      document.documentElement.lang = currentLanguage;
+      document.title = translateText("मेरो घरको बैंक");
+      document.querySelector('meta[name="description"]').content =
+        translateText("आम्दानी, घरायसी खर्च र समूह ऋणको हिसाब राख्नुहोस्।");
+      document.querySelectorAll("body *").forEach(element => {
+        Array.from(element.childNodes).forEach(node => {
+          if (node.nodeType === Node.TEXT_NODE && node.textContent.trim()) {
+            const leading = node.textContent.match(/^\s*/)[0];
+            const trailing = node.textContent.match(/\s*$/)[0];
+            node.textContent = leading + translateText(node.textContent.trim()) + trailing;
+          }
+        });
+        if (element instanceof HTMLInputElement && element.placeholder) {
+          element.placeholder = translateText(element.placeholder);
+        }
+      });
+      document.querySelectorAll(".language-btn").forEach(button => {
+        button.textContent = currentLanguage === "en" ? "नेपाली" : "English";
+      });
+      [["txBsYear", "txBsMonth", "txBsDay"], ["issueBsYear", "issueBsMonth", "issueBsDay"], ["finishBsYear", "finishBsMonth", "finishBsDay"]]
+        .forEach(([yearId, monthId, dayId]) => {
+          const year = Number(document.getElementById(yearId).value) || todayBS.year;
+          const month = Number(document.getElementById(monthId).value) || 0;
+          const day = Number(document.getElementById(dayId).value) || todayBS.day;
+          populateBsSelectors(yearId, monthId, dayId, { year, month, day });
+        });
+      renderTodayLabel();
+      renderWelcomeMessage();
+      renderAll();
+    }
+
+    function toggleLanguage() {
+      currentLanguage = currentLanguage === "en" ? "ne" : "en";
+      localStorage.setItem("nepal_remit_language", currentLanguage);
+      translatePage();
+    }
+
     const NEPALI_DIGITS = ["०", "१", "२", "३", "४", "५", "६", "७", "८", "९"];
     function toNepaliDigits(num) {
       return String(num).replace(/\d/g, d => NEPALI_DIGITS[d]);
@@ -489,17 +673,17 @@
 
       ySel.innerHTML = "";
       for (let y = 2080; y <= 2090; y++) {
-        ySel.innerHTML += `<option value="${y}">${toNepaliDigits(y)}</option>`;
+        ySel.innerHTML += `<option value="${y}">${localizeDigits(y)}</option>`;
       }
 
       mSel.innerHTML = "";
       NEPALI_MONTHS.forEach((name, idx) => {
-        mSel.innerHTML += `<option value="${idx}">${name}</option>`;
+        mSel.innerHTML += `<option value="${idx}">${getBsMonthName(idx)}</option>`;
       });
 
       dSel.innerHTML = "";
       for (let d = 1; d <= 32; d++) {
-        dSel.innerHTML += `<option value="${d}">${toNepaliDigits(d)}</option>`;
+        dSel.innerHTML += `<option value="${d}">${localizeDigits(d)}</option>`;
       }
 
       if (defaultBs) {
@@ -517,8 +701,7 @@
     }
 
     const todayBS = getTodayBS();
-    document.getElementById("todayNepaliLabel").textContent =
-      `आजको मिति: वि.सं. ${toNepaliDigits(todayBS.year)} ${NEPALI_MONTHS[todayBS.month]} ${toNepaliDigits(todayBS.day)}`;
+    renderTodayLabel();
 
     populateBsSelectors("txBsYear", "txBsMonth", "txBsDay", todayBS);
     populateBsSelectors("issueBsYear", "issueBsMonth", "issueBsDay", todayBS);
@@ -560,7 +743,7 @@
 
     function showLoginError(msg) {
       const box = document.getElementById("loginError");
-      box.textContent = msg;
+      box.textContent = translateText(msg);
       box.style.display = "block";
     }
 
@@ -575,11 +758,13 @@
       state = JSON.parse(localStorage.getItem(getUserStorageKey(currentUsername))) || { transactions: [], loans: [] };
 
       document.getElementById("activePhoneLabel").textContent = username;
-      document.getElementById("welcomeMessage").textContent = `नमस्ते, ${username}! तपाईंलाई यो एपमा स्वागत छ।`;
+      renderWelcomeMessage();
       const accounts = JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
       document.getElementById("coinBalance").textContent = Number(accounts[currentUsername]?.coins || 0).toLocaleString();
       const rewardNotice = document.getElementById("dailyRewardNotice");
-      rewardNotice.textContent = rewardEarned ? "आजको login reward: २ Coins प्राप्त भयो।" : "";
+      rewardNotice.textContent = rewardEarned
+        ? translateText("आजको login reward: २ Coins प्राप्त भयो।")
+        : "";
       rewardNotice.style.display = rewardEarned ? "block" : "none";
       document.getElementById("loginScreen").style.display = "none";
       document.getElementById("appContainer").style.display = "block";
@@ -590,7 +775,7 @@
       document.getElementById("loginForm").style.display = creatingAccount ? "none" : "block";
       document.getElementById("createAccountForm").style.display = creatingAccount ? "block" : "none";
       document.getElementById("toggleAccountForm").textContent =
-        creatingAccount ? "लगइनमा फर्कनुहोस्" : "नयाँ account बनाउनुहोस्";
+        translateText(creatingAccount ? "लगइनमा फर्कनुहोस्" : "नयाँ account बनाउनुहोस्");
       document.getElementById("showPasswordHint").style.display = creatingAccount ? "none" : "block";
       hideLoginMessages();
     }
@@ -604,7 +789,7 @@
       document.getElementById("createAccountForm").reset();
       document.getElementById("loginForm").style.display = "block";
       document.getElementById("createAccountForm").style.display = "none";
-      document.getElementById("toggleAccountForm").textContent = "नयाँ account बनाउनुहोस्";
+      document.getElementById("toggleAccountForm").textContent = translateText("नयाँ account बनाउनुहोस्");
       document.getElementById("showPasswordHint").style.display = "block";
       if (reasonMsg) {
         showLoginError(reasonMsg);
@@ -683,7 +868,7 @@
         return;
       }
       document.getElementById("loginError").style.display = "none";
-      hintBox.textContent = `तपाईंको password hint: ${accounts[username].hint}`;
+      hintBox.textContent = `${translateText("तपाईंको password hint: ")}${accounts[username].hint}`;
       hintBox.style.display = "block";
     });
 
@@ -815,13 +1000,13 @@
       const select = document.getElementById("txLoanId");
       const currentVal = select.value;
       if (state.loans.length === 0) {
-        select.innerHTML = '<option value="">-- पहिले ऋण खण्डमा ऋण थप्नुहोस् --</option>';
+        select.innerHTML = `<option value="">${translateText("-- पहिले ऋण खण्डमा ऋण थप्नुहोस् --")}</option>`;
         return;
       }
-      select.innerHTML = '<option value="">-- ऋण छान्नुहोस् --</option>' +
+      select.innerHTML = `<option value="">${translateText("-- ऋण छान्नुहोस् --")}</option>` +
         state.loans.map(l => {
           const rem = Math.max(0, l.principal - l.paid);
-          return `<option value="${l.id}">${l.group} (बाँकी: ${rem.toLocaleString()})</option>`;
+          return `<option value="${l.id}">${l.group} (${translateText("बाँकी: ")}${rem.toLocaleString()})</option>`;
         }).join("");
       if (currentVal) select.value = currentVal;
     }
@@ -926,7 +1111,7 @@
     function addInstallmentPayment(id) {
       const loan = state.loans.find(l => l.id === id);
       if (!loan) return;
-      const payAmt = prompt(`${loan.group} को किस्ता रकम कति तिर्नुभयो?`, loan.installment || "");
+      const payAmt = prompt(`${loan.group}${translateText(" को किस्ता रकम कति तिर्नुभयो?")}`, loan.installment || "");
       const num = Number(payAmt);
       if (num > 0) {
         loan.paid += num;
@@ -968,24 +1153,24 @@
 
       const txList = document.getElementById("txList");
       txList.innerHTML = state.transactions.length === 0
-        ? '<p class="meta">अहिलेसम्म कुनै हिसाब थपिएको छैन।</p>'
+        ? `<p class="meta">${translateText("अहिलेसम्म कुनै हिसाब थपिएको छैन।")}</p>`
         : state.transactions.map(t => {
           let amtClass = "amt-out";
           let sign = "-";
           if (t.type === "income_abroad") { amtClass = "amt-in"; sign = "+"; }
           if (t.type === "income_home") { amtClass = "amt-home"; sign = "+"; }
 
-          const loanTag = t.linkedLoanName ? ` <span class="badge">ऋण: ${t.linkedLoanName}</span>` : "";
+          const loanTag = t.linkedLoanName ? ` <span class="badge">${translateText("ऋण: ")}${t.linkedLoanName}</span>` : "";
 
           return `
             <div class="list-item">
               <div>
-                <div><strong>${t.category}</strong>${loanTag} ${t.note ? "- " + t.note : ""}</div>
-                <div class="meta">वि.सं. ${t.date}</div>
+                <div><strong>${translateText(t.category)}</strong>${loanTag} ${t.note ? "- " + t.note : ""}</div>
+                <div class="meta">${translateText("वि.सं. ")}${formatBsDate(t.date)}</div>
               </div>
               <div style="display:flex; align-items:center; gap:8px;">
                 <span class="${amtClass}">${sign}${t.amount.toLocaleString()}</span>
-                <button type="button" class="del-btn" onclick="deleteTx(${t.id})">मेटाउनुहोस्</button>
+                <button type="button" class="del-btn" onclick="deleteTx(${t.id})">${translateText("मेटाउनुहोस्")}</button>
               </div>
             </div>
           `;
@@ -993,24 +1178,24 @@
 
       const loanList = document.getElementById("loanList");
       loanList.innerHTML = state.loans.length === 0
-        ? '<p class="meta">अहिलेसम्म कुनै समूह ऋण थपिएको छैन।</p>'
+        ? `<p class="meta">${translateText("अहिलेसम्म कुनै समूह ऋण थपिएको छैन।")}</p>`
         : state.loans.map(l => {
           const rem = Math.max(0, l.principal - l.paid);
           return `
             <div class="loan-card">
               <div class="loan-header">
                 <strong>${l.group}</strong>
-                <span class="amt-out">बाँकी: ${rem.toLocaleString()}</span>
+                <span class="amt-out">${translateText("बाँकी: ")}${rem.toLocaleString()}</span>
               </div>
               <div class="loan-details">
-                <div>कुल साँवा: <strong>${l.principal.toLocaleString()}</strong> | ब्याजदर: <strong>${l.rate}%</strong> | अवधि: <strong>${l.months} महिना</strong></div>
-                <div>सुरु मिति: <strong>वि.सं. ${l.issueDate || "-"}</strong> | सकिने मिति: <strong>वि.सं. ${l.finishDate || "-"}</strong></div>
-                <div>तिरिसकेको: <strong>${l.paid.toLocaleString()}</strong> ${l.note ? "| " + l.note : ""}</div>
-                <div class="badge">मासिक किस्ता: ${Number(l.installment || 0).toLocaleString()}</div>
+                <div>${translateText("कुल साँवा:")} <strong>${l.principal.toLocaleString()}</strong> | ${translateText("ब्याजदर:")} <strong>${l.rate}%</strong> | ${translateText("अवधि:")} <strong>${l.months} ${translateText("महिना")}</strong></div>
+                <div>${translateText("सुरु मिति:")} <strong>${translateText("वि.सं. ")}${formatBsDate(l.issueDate)}</strong> | ${translateText("सकिने मिति:")} <strong>${translateText("वि.सं. ")}${formatBsDate(l.finishDate)}</strong></div>
+                <div>${translateText("तिरिसकेको:")} <strong>${l.paid.toLocaleString()}</strong> ${l.note ? "| " + l.note : ""}</div>
+                <div class="badge">${translateText("मासिक किस्ता:")} ${Number(l.installment || 0).toLocaleString()}</div>
               </div>
               <div class="btn-group">
-                <button type="button" class="pay-btn" onclick="addInstallmentPayment(${l.id})">+ किस्ता तिर्नुहोस्</button>
-                <button type="button" class="del-btn" onclick="deleteLoan(${l.id})">मेटाउनुहोस्</button>
+                <button type="button" class="pay-btn" onclick="addInstallmentPayment(${l.id})">${translateText("+ किस्ता तिर्नुहोस्")}</button>
+                <button type="button" class="del-btn" onclick="deleteLoan(${l.id})">${translateText("मेटाउनुहोस्")}</button>
               </div>
             </div>
           `;
@@ -1045,6 +1230,7 @@
           .catch(error => console.error("Service worker registration failed:", error));
       });
     }
+    translatePage();
   </script>
 </body>
 </html>
